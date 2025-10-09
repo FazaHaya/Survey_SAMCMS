@@ -29,7 +29,7 @@ namespace SurveyBE.Models
         public bool Mandatory { get; set; }
 
         public string SurveyId { get; set; } = string.Empty;
-        public Survey Survey { get; set; } = null!; 
+        public Survey Survey { get; set; } = null!;
         public List<ItemDetail> ItemDetails { get; set; } = new List<ItemDetail>();
     }
 }

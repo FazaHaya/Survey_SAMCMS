@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SurveyBE.Data;
 using SurveyBE.DTOs;
 using SurveyBE.Models;
@@ -24,23 +24,44 @@ namespace SurveyBE.Controllers
         public ActionResult<List<SurveyDTO>> GetSurveys()
         {
             var surveys = _context.Surveys
+                .Include(s => s.SurveyItems)
+                    .ThenInclude(i => i.ItemDetails)
                 .Select(s => new SurveyDTO
                 {
                     SurveyId = s.SurveyId,
                     Name = s.Name,
                     Description = s.Description,
                     StartDate = s.StartDate,
-                    EndDate = s.EndDate
+                    EndDate = s.EndDate,
+
+                    SurveyItems = s.SurveyItems.Select(item => new SurveyItemDTOs
+                    {
+                        ItemId = item.ItemId,
+                        SurveyId = item.SurveyId,
+                        ItemName = item.ItemName,
+                        Description = item.Description,
+                        ItemType = item.ItemType.ToString(),
+                        Mandatory = item.Mandatory,
+
+                        ItemDetails = item.ItemDetails.Select(detail => new ItemDetailDTOs
+                        {
+                            ItemDetailId = detail.ItemDetailId,
+                            ItemId = detail.ItemId,
+                            Value = detail.Value
+                        }).ToList()
+                    }).ToList()
                 })
                 .ToList();
 
             return Ok(surveys);
         }
 
-       [HttpGet("{id}")]
+        [HttpGet("{id}")]
         public ActionResult<SurveyDTO> GetSurvey(string id)
         {
             var survey = _context.Surveys
+                .Include(s => s.SurveyItems)
+                    .ThenInclude(i => i.ItemDetails)
                 .Where(s => s.SurveyId == id)
                 .Select(s => new SurveyDTO
                 {
@@ -48,11 +69,29 @@ namespace SurveyBE.Controllers
                     Name = s.Name,
                     Description = s.Description,
                     StartDate = s.StartDate,
-                    EndDate = s.EndDate
+                    EndDate = s.EndDate,
+
+                    SurveyItems = s.SurveyItems.Select(item => new SurveyItemDTOs
+                    {
+                        ItemId = item.ItemId,
+                        SurveyId = item.SurveyId,
+                        ItemName = item.ItemName,
+                        Description = item.Description,
+                        ItemType = item.ItemType.ToString(),
+                        Mandatory = item.Mandatory,
+
+                        ItemDetails = item.ItemDetails.Select(detail => new ItemDetailDTOs
+                        {
+                            ItemDetailId = detail.ItemDetailId,
+                            ItemId = detail.ItemId,
+                            Value = detail.Value
+                        }).ToList()
+                    }).ToList()
                 })
                 .FirstOrDefault();
 
-            if (survey == null) return NotFound($"Survey with ID {id} not found.");
+            if (survey == null)
+                return NotFound($"Survey dengan ID {id} tidak ditemukan.");
 
             return Ok(survey);
         }
@@ -60,11 +99,11 @@ namespace SurveyBE.Controllers
         [HttpPost]
         public ActionResult<SurveyDTO> CreateSurvey(SurveyCreateDTO surveyCreateDTO)
         {
-            var existingSurvey = _context.Surveys.FirstOrDefault(s => s.SurveyId == surveyCreateDTO.SurveyId);
+            var existingSurvey = _context.Surveys
+                .FirstOrDefault(s => s.SurveyId == surveyCreateDTO.SurveyId);
+
             if (existingSurvey != null)
-            {
                 return BadRequest(new { message = "Survey Id sudah digunakan" });
-            }
 
             var newSurvey = new Survey
             {
@@ -82,13 +121,11 @@ namespace SurveyBE.Controllers
         }
 
         [HttpPut("{id}")]
-        public ActionResult<SurveyDTO> UpdateSurvey(string id, SurveyUpdateDTO surveyUpdateDTO)
+        public ActionResult UpdateSurvey(string id, SurveyUpdateDTO surveyUpdateDTO)
         {
             var survey = _context.Surveys.Find(id);
-            if (survey == null || id != surveyUpdateDTO.SurveyId)
-            {
-                return BadRequest(new { message = "Survey ID tidak dapat diupdate" });
-            }
+            if (survey == null)
+                return NotFound(new { message = "Survey tidak ditemukan" });
 
             survey.Name = surveyUpdateDTO.Name;
             survey.Description = surveyUpdateDTO.Description;
@@ -96,28 +133,24 @@ namespace SurveyBE.Controllers
             survey.EndDate = surveyUpdateDTO.EndDate;
 
             _context.SaveChanges();
-
-            var updatedSurvey = new SurveyDTO
-            {
-                SurveyId = survey.SurveyId,
-                Name = survey.Name,
-                Description = survey.Description,
-                StartDate = survey.StartDate,
-                EndDate = survey.EndDate
-            };
-
-            return Ok(updatedSurvey);
+            return Ok(new { message = "Survey berhasil diupdate" });
         }
 
         [HttpDelete("{id}")]
         public ActionResult DeleteSurvey(string id)
         {
-            var survey = _context.Surveys.Find(id);
-            if (survey == null) return NotFound();
+            var survey = _context.Surveys
+                .Include(s => s.SurveyItems)
+                .ThenInclude(i => i.ItemDetails)
+                .FirstOrDefault(s => s.SurveyId == id);
+
+            if (survey == null)
+                return NotFound(new { message = "Survey tidak ditemukan" });
 
             _context.Surveys.Remove(survey);
             _context.SaveChanges();
-            return NoContent();
+
+            return Ok(new { message = "Survey berhasil dihapus" });
         }
     }
 }

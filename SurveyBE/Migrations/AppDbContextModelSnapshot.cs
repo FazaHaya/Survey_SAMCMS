@@ -22,6 +22,71 @@ namespace SurveyBE.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("SurveyBE.Models.Activity", b =>
+                {
+                    b.Property<string>("ActivityId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ActivityOption")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ActivityType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AreaId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("FromDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsPhoto")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ToDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ActivityId");
+
+                    b.ToTable("Activities");
+                });
+
+            modelBuilder.Entity("SurveyBE.Models.ActivityItem", b =>
+                {
+                    b.Property<string>("ActivityItemId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ActivityId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ItemId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("typeItem")
+                        .HasColumnType("int");
+
+                    b.HasKey("ActivityItemId");
+
+                    b.HasIndex("ActivityId");
+
+                    b.ToTable("ActivityItems");
+                });
+
             modelBuilder.Entity("SurveyBE.Models.ItemDetail", b =>
                 {
                     b.Property<int>("ItemDetailId")
@@ -101,6 +166,17 @@ namespace SurveyBE.Migrations
                     b.ToTable("SurveyItems");
                 });
 
+            modelBuilder.Entity("SurveyBE.Models.ActivityItem", b =>
+                {
+                    b.HasOne("SurveyBE.Models.Activity", "Activity")
+                        .WithMany("ActivityItems")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
+                });
+
             modelBuilder.Entity("SurveyBE.Models.ItemDetail", b =>
                 {
                     b.HasOne("SurveyBE.Models.SurveyItem", "SurveyItem")
@@ -121,6 +197,11 @@ namespace SurveyBE.Migrations
                         .IsRequired();
 
                     b.Navigation("Survey");
+                });
+
+            modelBuilder.Entity("SurveyBE.Models.Activity", b =>
+                {
+                    b.Navigation("ActivityItems");
                 });
 
             modelBuilder.Entity("SurveyBE.Models.Survey", b =>

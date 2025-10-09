@@ -167,3 +167,4 @@ C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\refint\SurveyBE.dll
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.pdb
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.genruntimeconfig.cache
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\ref\SurveyBE.dll
+C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.sourcelink.json

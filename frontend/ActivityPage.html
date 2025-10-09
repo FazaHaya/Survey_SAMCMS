@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activity Page</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex">
+
+  <div id="Sidebar" class="w-64"></div>
+
+  <div class="flex-1 flex flex-col">
+
+    <div id="Navbar"></div>
+
+    <main class="flex-1 p-6">
+      <h2 class="text-2xl font-bold mb-6">Activity Page</h2>
+
+      <div class="bg-white shadow rounded-lg p-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <div>
+            <label class="block text-sm font-medium">Activity ID</label>
+            <div class="relative">
+              <input
+                id="ActivityId"
+                type="text"
+                placeholder="Activity ID"
+                class="w-full border rounded px-3 py-2 pr-10 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+              />
+              <img
+                id="btnSearchActivity"
+                src="./assets/images/search.png"
+                alt="Search"
+                class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium">Area ID</label>
+            <input
+              id="AreaId"
+              type="text"
+              class="w-full border rounded px-3 py-2 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+            />
+          </div>
+
+          <div class="col-span-2">
+            <label class="block text-sm font-medium">Description</label>
+            <textarea
+              id="Description"
+              rows="3"
+              class="w-full border rounded px-3 py-2 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium">Activity Option</label>
+            <select
+              id="ActivityOption"
+              class="w-full border rounded px-3 py-2 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+            >
+              <option value="POM">POM</option>
+              <option value="MSS">MSS</option>
+              <option value="BUY1GET1">BUY1GET1</option>
+              <option value="MULTIBUY_DISCOUNT">MULTIBUY_DISCOUNT</option>
+              <option value="BANDED">BANDED</option>
+              <option value="DIGITAL_PROMO">DIGITAL_PROMO</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium">Activity Type</label>
+            <select
+              id="ActivityType"
+              class="w-full border rounded px-3 py-2 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+            >
+              <option value="PROMO">PROMO</option>
+              <option value="KOMPETITOR">KOMPETITOR</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium">From Date</label>
+            <input
+              id="FromDate"
+              type="date"
+              class="w-full border rounded px-3 py-2 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium">To Date</label>
+            <input
+              id="ToDate"
+              type="date"
+              class="w-full border rounded px-3 py-2 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+            />
+          </div>
+
+          <div class="flex items-center space-x-6 mt-2">
+            <label class="inline-flex items-center">
+              <input id="IsActive" type="checkbox" class="form-checkbox text-[#5C67F7]" />
+              <span class="ml-2 text-sm">Active</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input id="IsPhoto" type="checkbox" class="form-checkbox text-[#5C67F7]" />
+              <span class="ml-2 text-sm">Is Photo</span>
+            </label>
+          </div>
+
+          <input type="hidden" id="Mode" value="create" />
+        </div>
+      </div>
+
+
+
+      <div class="bg-white shadow rounded-lg p-6 mb-6">
+        <div class="flex justify-between items-center mb-4">
+          <button
+            id="btnAddActivityItem"
+            class="bg-[#5C67F7] text-white px-4 py-2 rounded shadow hover:bg-[#4b57e0]"
+          >
+            + Add New Item
+          </button>
+
+          <div class="flex space-x-2">
+            <select class="border rounded px-2 py-1">
+              <option>Sort By</option>
+            </select>
+            <input
+              id="ActivityItemSearch"
+              type="search"
+              placeholder="Search items..."
+              class="border rounded px-3 py-2 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+            />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-6">
+          <table class="min-w-full border border-gray-200 rounded-lg shadow-sm text-sm">
+            <thead class="bg-[#5C67F7] text-white text-center">
+              <tr>
+                <th class="px-4 py-3 border">Action</th>
+                <th class="px-4 py-3 border">No</th>
+                <th class="px-4 py-3 border">Type</th>
+                <th class="px-4 py-3 border">ID</th>
+                <th class="px-4 py-3 border">Description</th>
+              </tr>
+            </thead>
+            <tbody id="ActivityItemList" class="divide-y divide-gray-200 text-center">
+              <tr>
+                <td colspan="8" class="text-gray-500 py-3">No Activity Selected</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+
+      <div
+        id="activityModal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+      >
+        <div class="bg-white rounded-lg shadow-lg w-3/4 max-w-4xl">
+          <div class="p-4 border-b flex justify-between items-center">
+            <h2 class="text-lg font-bold text-[#056EE9]">List of Value - Activity</h2>
+            <input
+              id="searchActivityInput"
+              type="search"
+              placeholder="Search..."
+              class="border rounded px-3 py-1 w-64 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+            />
+          </div>
+
+          <div class="p-4 overflow-auto max-h-[400px]">
+            <table id="activityLovTable" class="table-auto w-full border text-sm">
+              <thead>
+                <tr class="bg-gray-100 text-center">
+                  <th class="px-2 py-1 border">Action</th>
+                  <th class="px-2 py-1 border">No</th>
+                  <th class="px-2 py-1 border">Activity ID</th>
+                  <th class="px-2 py-1 border">Description</th>
+                </tr>
+              </thead>
+              <tbody id="activityTableBody">
+                <tr>
+                  <td colspan="4" class="text-center text-gray-500 py-2">No data found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div> 
+
+          <div class="p-4 border-t flex justify-end">
+            <button id="btnCloseActivityLov" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+
+<div
+  id="activityItemModal"
+  class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+>
+  <div class="bg-white rounded-lg shadow-lg w-full max-w-lg">
+
+    <div class="p-4 border-b flex justify-between items-center">
+      <h2 class="text-lg font-bold text-[#056EE9]">Add New Activity Item</h2>
+      <button
+        id="btnCloseActivityItemModal"
+        class="text-gray-500 hover:text-gray-700 text-xl leading-none"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="p-6 space-y-4">
+
+      <div>
+        <label for="TypeItem" class="block text-sm font-medium mb-1">Type</label>
+        <select
+          id="TypeItem"
+          class="w-full border rounded px-3 py-2 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+        >
+          <option value="CC2">CC2</option>
+          <option value="CC6">CC6</option>
+          <option value="CC7">CC7</option>
+          <option value="CUS">CUS</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="ActivityItemId" class="block text-sm font-medium mb-1">Activity Item ID</label>
+        <input
+          id="ActivityItemId"
+          type="text"
+          placeholder=""
+          class="w-full border rounded px-3 py-2 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+        />
+      </div>
+
+      <div>
+        <label for="ItemDescription" class="block text-sm font-medium mb-1">Description</label>
+        <textarea
+          id="ItemDescription"
+          rows="3"
+          class="w-full border rounded px-3 py-2 focus:ring-[#5C67F7] focus:border-[#5C67F7]"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="p-4 border-t flex justify-end space-x-2">
+      <button
+        id="btnCancelAddItem"
+        class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+      >
+        Cancel
+      </button>
+      <button
+        id="btnSaveActivityItem"
+        class="px-4 py-2 bg-[#5C67F7] text-white rounded hover:bg-[#4b57e0]"
+      >
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+
+
+    </main>
+
+    <div id="Footer"></div>
+  </div>
+
+  <script src="./assets/js/Activity.js"></script>
+</body>
+</html>
