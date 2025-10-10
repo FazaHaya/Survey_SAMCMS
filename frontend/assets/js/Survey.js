@@ -53,24 +53,27 @@ function renderSurveyRows(surveys) {
       return new Date(d).toISOString().split("T")[0];
     };
 
-    const row = `
-      <tr>
-        <td>
-          <button class="selectSurvey bg-[#5C67F7] text-white px-2 py-1 rounded"
-            data-id="${survey.surveyId}"
-            data-name="${survey.name}"
-            data-description="${survey.description}"
-            data-start="${survey.startDate}"
-            data-end="${survey.endDate}">
-            Select
-          </button>
-        </td>
-        <td>${index + 1}</td>
-        <td>${survey.surveyId}</td>
-        <td>${survey.name}</td>
-        <td>${survey.description || ""}</td>
-      </tr>`;
-    tbody.innerHTML += row;
+    const tr = document.createElement("tr");
+    tr.className = "text-center hover:bg-gray-50 transition";
+
+    tr.innerHTML = `
+      <td class="border px-2 py-1">
+        <button
+          class="selectSurvey bg-[#5C67F7] text-white text-xs px-3 py-1 rounded hover:bg-[#4b54d3] transition"
+          data-id="${survey.surveyId}"
+          data-name="${survey.name}"
+          data-description="${survey.description}"
+          data-start="${survey.startDate}"
+          data-end="${survey.endDate}">
+          Select
+        </button>
+      </td>
+      <td class="border px-2 py-1">${index + 1}</td>
+      <td class="border px-2 py-1">${survey.surveyId}</td>
+      <td class="border px-2 py-1">${survey.name}</td>
+      <td class="border px-2 py-1">${survey.description || ""}</td>
+    `;
+    tbody.appendChild(tr)
   });
 
   document.querySelectorAll(".selectSurvey").forEach(btn => {
