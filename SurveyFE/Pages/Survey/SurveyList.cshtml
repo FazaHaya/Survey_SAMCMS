@@ -1,0 +1,47 @@
+@page
+@model SurveyFE.Pages.Survey.SurveyListModel
+@{
+    Layout = ViewContext.HttpContext.Request.Query.ContainsKey("partial") ? null : "_Layout";
+    ViewData["Title"] = "Survey List";
+}
+
+<h2 class="text-2xl font-bold mb-6 text-[#056EE9]">Survey List</h2>
+<div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200 shadow-lg rounded-lg overflow-hidden">
+        <thead class="bg-[#5C67F7] text-white">
+            <tr class="text-center">
+                <th class="px-4 py-3">Action</th>
+                <th class="px-4 py-3">Survey ID</th>
+                <th class="px-4 py-3">Name</th>
+                <th class="px-4 py-3">Description</th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200 text-center">
+            @foreach(var survey in Model.Surveys)
+            {
+                <tr class="hover:bg-gray-50 transition duration-150">
+                    <td class="px-2 py-1">
+                        <a href="#" class="select-btn inline-block bg-[#4B55D8] hover:bg-[#3b43b0] text-white font-medium px-3 py-1 rounded transition"
+                        data-id="@survey.SurveyId"
+                        data-name="@survey.Name"
+                        data-desc="@survey.Description"
+                        data-start="@survey.StartDate.ToString("yyyy-MM-dd")"
+                        data-end="@survey.EndDate.ToString("yyyy-MM-dd")">
+                        Select
+                        </a>
+                    </td>
+
+                    <td class="px-3 py-2 font-medium text-gray-700">@survey.SurveyId</td>
+                    <td class="px-3 py-2 text-gray-600">@survey.Name</td>
+                    <td class="px-3 py-2 text-gray-600">@survey.Description</td>
+                </tr>
+            }
+            @if (!Model.Surveys.Any())
+            {
+                <tr>
+                    <td colspan="4" class="py-4 text-gray-500">No survey data found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

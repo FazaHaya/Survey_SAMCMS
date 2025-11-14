@@ -1,0 +1,471 @@
+@page
+@model SurveyFE.Pages.Survey.SurveyPageModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Survey Page";
+}
+
+<h2 class="text-2xl font-bold mb-6 text-[#056EE9]">Survey Page</h2>
+
+@if (TempData["Message"] != null)
+{
+    var color = TempData["MessageType"]?.ToString() == "success" ? "bg-green-600" : TempData["MessageType"]?.ToString() == "error" ? "bg-red-600" : "bg-yellow-500";
+
+    <div class="@color text-white px-3 py-2 text-sm rounded-lg shadow fixed top-4 right-4 z-50 animate-fadeout">@TempData["Message"]</div>
+}
+
+<form id="surveyForm" method="post" asp-page-handler="Save">
+    <div class="bg-white shadow rounded-lg p-6 mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+            <label class="block text-sm font-medium">Survey ID</label>
+            <div class="relative">
+                <input id="SurveyId" name="SelectedSurveyId" type="text" placeholder="Survey ID" class="w-full border rounded px-3 py-2 pr-10" value="@Model.SelectedSurveyId" />
+               <button type="button" id="openSurveyList" class="absolute right-2 top-1/2 -translate-y-1/2"><img src="~/images/search.png" alt="Search" class="w-5 h-5 cursor-pointer" /></button>
+            </div>
+            <span asp-validation-for="SelectedSurveyId" class="text-red-500 text-sm"></span>
+        </div>
+        <div>
+            <label class="block text-sm font-medium">Name</label>
+            <input id="Name" name="SelectedSurveyName" type="text" class="w-full border rounded px-3 py-2" value="@Model.SelectedSurveyName" />
+        </div>
+        <div class="col-span-2">
+            <label class="block text-sm font-medium">Description</label>
+            <textarea id="Description" name="SelectedSurveyDescription" rows="3" class="w-full border rounded px-3 py-2">@Model.SelectedSurveyDescription</textarea>
+        </div>
+        <div>
+            <label class="block text-sm font-medium">Start Date</label>
+            <input id="StartDate" name="SelectedSurveyStartDate" type="date" class="w-full border rounded px-3 py-2" value="@(Model.SelectedSurveyStartDate != DateTime.MinValue ? Model.SelectedSurveyStartDate.ToString("yyyy-MM-dd") : "")" />
+            <span asp-validation-for="SelectedSurveyStartDate" class="text-red-500 text-sm"></span>
+        </div>
+        <div>
+            <label class="block text-sm font-medium">End Date</label>
+            <input id="EndDate" name="SelectedSurveyEndDate" type="date" class="w-full border rounded px-3 py-2" value="@(Model.SelectedSurveyEndDate != DateTime.MinValue ? Model.SelectedSurveyEndDate.ToString("yyyy-MM-dd") : "")" />
+            <span asp-validation-for="SelectedSurveyEndDate" class="text-red-500 text-sm"></span>
+        </div>
+    </div>
+</form>
+
+<div id="surveyListModal" class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
+    <div class="bg-white rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2 max-h-[80vh] overflow-y-auto relative">
+        <button id="closeModal" class="absolute top-2 right-2 text-gray-500 hover:text-gray-700">✕</button>
+        <div id="surveyListContent" class="p-4">
+            <p class="text-center text-gray-400">Loading survey list...</p>
+        </div>
+    </div>
+</div>
+
+@* //Table Item *@
+<div class="bg-white shadow rounded-lg p-6 mb-6">
+    <div class="flex justify-between items-center mb-4">
+        <div class="flex space-x-4">
+            <button class="bg-[#5C67F7] text-white px-3 py-2 rounded">Survey Item</button>
+            <button class="bg-gray-200 px-3 py-2 rounded">Salesman</button>
+        </div>
+        <div class="flex space-x-2">
+            <button id="openAddItem" type="button" class="bg-[#5C67F7] text-white px-3 py-2 rounded">+ Add New Item</button>
+            <select class="border rounded px-2 py-1">
+            <option>Sort By</option>
+            </select>
+            <input id="SurveyItemSearch" type="search" placeholder="Search" class="border rounded px-3 py-2" />
+        </div>
+    </div>
+<div class="overflow-x-auto mt-6">
+    <table class="min-w-full border border-gray-200 rounded-lg shadow-sm text-sm">
+        <thead class="bg-[#5C67F7] text-white text-center">
+            <tr>
+                <th class="px-4 py-3 border">Action</th>
+                <th class="px-4 py-3 border">No</th>
+                <th class="px-4 py-3 border">Item Name</th>
+                <th class="px-4 py-3 border">Description</th>
+                <th class="px-4 py-3 border">Type</th>
+                <th class="px-4 py-3 border">Mandatory</th>
+                <th class="px-4 py-3 border">Item</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 text-center">
+        @if (Model.SurveyItems != null && Model.SurveyItems.Any())
+        {
+            var no = 1;
+            foreach (var item in Model.SurveyItems)
+            {
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-4 py-2 flex justify-center space-x-2">
+                        <button type="button" class="edit-item-btn bg-blue-500 hover:bg-blue-600 text-white p-1 rounded" 
+                            data-id="@item.ItemId"
+                            data-name="@item.ItemName"
+                            data-desc="@item.Description"
+                            data-type="@item.ItemType"
+                            data-mandatory="@(item.Mandatory ? "true" : "false")"
+                        title="Update Item"><img src="~/images/edit.png" alt="Update" class="w-4 h-4" />
+                        </button>
+
+                        <form method="post" asp-page-handler="DeleteItem" class="inline">
+                            <input type="hidden" name="ItemId" value="@item.ItemId" />
+                            <input type="hidden" name="SurveyId" value="@Model.SelectedSurveyId" />
+                            <input type="hidden" name="SelectedSurveyName" value="@Model.SelectedSurveyName" />
+                            <input type="hidden" name="SelectedSurveyDescription" value="@Model.SelectedSurveyDescription" />
+                            <input type="hidden" name="SelectedSurveyStartDate" value="@Model.SelectedSurveyStartDate.ToString("yyyy-MM-dd")" />
+                            <input type="hidden" name="SelectedSurveyEndDate" value="@Model.SelectedSurveyEndDate.ToString("yyyy-MM-dd")" />
+                            <button type="submit" class="bg-red-500 hover:bg-red-600 text-white p-1 rounded" title="Delete Item"><img src="~/images/delete.png" alt="Delete" class="w-4 h-4"></button>
+                        </form>
+                    </td>
+                    <td class="px-4 py-2">@no</td>
+                    <td class="px-4 py-2">@item.ItemName</td>
+                    <td class="px-4 py-2">@item.Description</td>
+                    <td class="px-4 py-2">@item.ItemType</td>
+                    <td class="px-4 py-2">
+                        @if (item.Mandatory)
+                        {
+                            <input type="checkbox" checked disabled class="accent-blue-600" />
+                        }
+                        else
+                        {
+                            <input type="checkbox" disabled />
+                        }
+                    </td>
+
+                    <td class="px-4 py-2 text-center">
+                        <button type="button"
+                                class="px-3 py-1 rounded text-white text-xs font-medium @(item.CanShowDetail ? "bg-[#5C67F7] cursor-pointer" : "bg-gray-300 cursor-not-allowed")"
+                                @if (item.CanShowDetail)
+                                {
+                                    @:onclick="showItemDetails('@item.SurveyId', '@item.ItemId', @no)"
+                                }
+                                else
+                                {
+                                    @:disabled="disabled"
+                                }>
+                            Show Item
+                        </button>
+                    </td>
+                </tr>
+                no++;
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-gray-500 py-3">No survey item data found</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+</div>
+@* //Modal Add *@
+<div id="ItemModal" class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
+    <div class="bg-white rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2 relative">
+        <button id="closeItemModal" class="absolute top-2 right-2 text-gray-500 hover:text-gray-700">✕</button>
+        <div class="p-6">
+            <h3 id="itemModalTitle" class="text-lg font-bold mb-4 text-[#056EE9]">Add New Survey Item</h3>
+            <form id="itemForm" method="post" asp-page-handler="AddItem">
+                <input type="hidden" name="SurveyId" value="@Model.SelectedSurveyId" />
+                
+                <input type="hidden" name="SelectedSurveyName" value="@Model.SelectedSurveyName" />
+                <input type="hidden" name="SelectedSurveyDescription" value="@Model.SelectedSurveyDescription" />
+                <input type="hidden" name="SelectedSurveyStartDate" value="@Model.SelectedSurveyStartDate.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="SelectedSurveyEndDate" value="@Model.SelectedSurveyEndDate.ToString("yyyy-MM-dd")" />
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium">Item Name</label>
+                    <input id="modalItemName" name="ItemName" type="text" class="w-full border rounded px-3 py-2" required />
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium">Description</label>
+                    <textarea id="modalItemDesc"name="ItemDescription" rows="3" class="w-full border rounded px-3 py-2"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium">Type</label>
+                    <select id="modalItemType" name="ItemType" class="w-full border rounded px-3 py-2">
+                        <option value="TEXT">TEXT</option>
+                        <option value="NUMBER">NUMBER</option>
+                        <option value="DATE">DATE</option>
+                        <option value="RATE">RATE</option>
+                        <option value="DROPDOWN">DROPDOWN</option>
+                        <option value="YESNO">YES/NO</option>
+                        <option value="OPTION">OPTION</option>
+                        <option value="CHECKBOX">CHECKBOX</option>
+                        <option value="GEOTAGGING">GEOTAGGING</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="inline-flex items-center">
+                        <input id="modalItemMandatory" type="checkbox" name="Mandatory" value="true" class="mr-2" />
+                        Mandatory
+                    </label>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button id="itemSave" type="submit" class="bg-[#5C67F7] text-white px-3 py-2 rounded">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@* //Modal Item Detail *@
+<div id="itemDetailModal" class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
+    <div class="bg-white rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2 max-h-[80vh] overflow-y-auto relative">
+        <button id="closeItemDetailModal" class="absolute top-2 right-2 text-gray-500 hover:text-gray-700">✕</button>
+        <div id="itemDetailContent" class="p-6">
+            <p class="text-gray-400 text-center">Loading item detail...</p>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+@section Scripts {
+<script>
+    // Add Item Modal
+    document.getElementById('openAddItem').addEventListener('click', function () {
+        const modal = document.getElementById('ItemModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.getElementById('itemModalTitle').textContent = 'Add New Survey Item';
+        document.getElementById('itemForm').setAttribute('Action', '?handler=AddItem');
+        document.getElementById('modalItemName').value = '';
+        document.getElementById('modalItemDesc').value = '';
+        document.getElementById('modalItemType').value = 'TEXT';
+        document.getElementById('modalItemMandatory').checked = false;
+        document.getElementById('itemSave').textContent = 'Save';
+    });
+    // Edit Item Modal
+    document.querySelectorAll('.edit-item-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const modal = document.getElementById('ItemModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const itemId = this.dataset.id;
+            const itemName = this.dataset.name;
+            const itemDesc = this.dataset.desc;
+            const itemType = this.dataset.type;
+            const itemMandatory = this.dataset.mandatory === 'true';
+
+            document.getElementById('itemModalTitle').textContent = 'Update Survey Item';
+            document.getElementById('itemForm').setAttribute('Action', '?handler=UpdateItem');
+
+            document.getElementById('modalItemName').value = itemName;
+            document.getElementById('modalItemDesc').value = itemDesc;
+            document.getElementById('modalItemType').value = itemType;
+            document.getElementById('modalItemMandatory').checked = itemMandatory;
+
+            let hiddenInput = document.querySelector('#itemForm input[name="ItemId"]');
+            if (!hiddenInput) {
+                hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'ItemId';
+                document.getElementById('itemForm').appendChild(hiddenInput);
+            }
+            hiddenInput.value = itemId;
+
+            document.getElementById('itemSave').textContent = 'Update';
+        });
+    });
+    // Close Item Modal
+    document.getElementById('closeItemModal').addEventListener('click', function () {
+        document.getElementById('ItemModal').classList.add('hidden');
+    });
+    // Survey List Modal
+    document.getElementById('openSurveyList').addEventListener('click', function () {
+        const modal = document.getElementById('surveyListModal');
+        const content = document.getElementById('surveyListContent');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        fetch('/Survey/SurveyList?partial=true')
+            .then(r => r.text())
+            .then(html => {
+                content.innerHTML = html;
+                const buttons = content.querySelectorAll('a.select-btn');
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        const id = this.dataset.id;
+                        const name = this.dataset.name;
+                        const desc = this.dataset.desc;
+                        const start = this.dataset.start;
+                        const end = this.dataset.end;
+                        document.getElementById('SurveyId').value = id;
+                        document.getElementById('Name').value = name;
+                        document.getElementById('Description').value = desc;
+                        document.getElementById('StartDate').value = start;
+                        document.getElementById('EndDate').value = end;
+                        window.location.href = `/Survey/SurveyPage?surveyId=${id}&name=${encodeURIComponent(name)}&description=${encodeURIComponent(desc)}&startDate=${start}&EndDate=${end}`;
+                        modal.classList.add('hidden');
+                    });
+                });
+            })
+            .catch(err => {
+                console.error('Error loading survey list:', err);
+                content.innerHTML = '<p class="text-center text-red-500">Failed to load survey list.</p>';
+            });
+    });
+    document.getElementById('closeModal').addEventListener('click', () => {
+        document.getElementById('surveyListModal').classList.add('hidden');
+    });
+    // Item Detail Modal
+    function showItemDetails(surveyId, itemId, no) {
+        const modal = document.getElementById("itemDetailModal");
+        const content = document.getElementById("itemDetailContent");
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+        content.innerHTML = '<p class="text-gray-400 text-center">Loading item detail...</p>';
+
+        fetch(`/Survey/SurveyItemDetail?surveyId=${surveyId}&itemId=${itemId}&no=${no}&partial=true`)
+            .then(res => res.text())
+            .then(html => {
+                content.innerHTML = html;
+
+                // Delete
+                const deleteForms = content.querySelectorAll(".delete-value-form");
+                deleteForms.forEach(form => {
+                    form.addEventListener("submit", function (e) {
+                        e.preventDefault();
+
+                        const fd = new FormData(form);
+                        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                        fetch(`/Survey/SurveyItemDetail?handler=DeleteValue&partial=true`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/x-www-form-urlencoded",
+                                "RequestVerificationToken": token
+                            },
+                            body: new URLSearchParams({
+                                itemDetailId: fd.get("itemDetailId"),
+                                itemId: fd.get("itemId"),
+                                surveyId: fd.get("surveyId")
+                            })
+                        })
+                        .then(r => r.text())
+                        .then(newHtml => {
+                            content.innerHTML = newHtml;
+                            showToast("Item Detail Deleted Successfully ", "success");
+                            showItemDetails(surveyId, itemId, no);
+                        });
+                    });
+                });
+
+                const addBtn = content.querySelector("#openAddModalvalue");
+                const closeBtn = content.querySelector("#closeAddValueModal");
+                const saveBtn = content.querySelector("#btnSaveValue");
+
+                if (!addBtn || !closeBtn || !saveBtn) return;
+
+                addBtn.addEventListener("click", function () {
+                    const modalAdd = document.getElementById("addValueModal");
+                    const input = document.getElementById("valueInput");
+
+                    modalAdd.classList.remove("hidden");
+                    modalAdd.classList.add("flex");
+
+                    input.value = "";
+
+                    saveBtn.dataset.mode = "create";
+                });
+
+                closeBtn.addEventListener("click", function () {
+                    const modalAdd = document.getElementById("addValueModal");
+                    modalAdd.classList.add("hidden");
+                    modalAdd.classList.remove("flex");
+                });
+
+                // Update item detail
+                const editBtns = content.querySelectorAll(".edit-value-btn");
+
+                editBtns.forEach(btn => {
+                    btn.addEventListener("click", function () {
+
+                        const detailId = this.dataset.detailId;
+                        const value = this.dataset.value;
+
+                        const modalAdd = document.getElementById("addValueModal");
+                        const input = document.getElementById("valueInput");
+
+                        modalAdd.classList.remove("hidden");
+                        modalAdd.classList.add("flex");
+
+                        input.value = value;
+
+                        saveBtn.dataset.mode = "edit";
+                        saveBtn.dataset.detailId = detailId;
+                    });
+                });
+
+                // Save (add / edit)
+                saveBtn.addEventListener("click", function () {
+
+                    const val = document.getElementById("valueInput").value.trim();
+                    if (!val) {
+                        showToast("Value cannot be empty", "error");
+                        return;
+                    }
+
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                    let url = "";
+                    let body = {};
+
+                    if (saveBtn.dataset.mode === "edit") {
+                        url = `/Survey/SurveyItemDetail?handler=UpdateValue`;
+                        body = {
+                            itemDetailId: saveBtn.dataset.detailId,
+                            value: val
+                        };
+                    } else {
+                        url = `/Survey/SurveyItemDetail?handler=SaveValue`;
+                        body = {
+                            surveyId: surveyId,
+                            itemId: itemId,
+                            value: val
+                        };
+                    }
+
+                    fetch(url, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded",
+                            "RequestVerificationToken": token
+                        },
+                        body: new URLSearchParams(body)
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            if (saveBtn.dataset.mode === "edit") {
+                                showToast("Item Detail Updated successfully", "success");
+                            } else {
+                                showToast("Item Detail Added Successfully", "success");
+                            }
+
+                            document.getElementById("addValueModal").classList.add("hidden");
+
+                            saveBtn.dataset.mode = "";
+                            saveBtn.dataset.detailId = "";
+
+                            showItemDetails(surveyId, itemId, no);
+                        }
+                    });
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                content.innerHTML = '<p class="text-red-500 text-center">Failed to load data.</p>';
+            });
+    }
+    window.showItemDetails = showItemDetails;
+
+    document.getElementById('closeItemDetailModal').addEventListener('click', function () {
+        document.getElementById('itemDetailModal').classList.add('hidden');
+    });
+
+    function showToast(message, type) {
+        const toast = document.createElement("div");
+        toast.className = `fixed top-4 right-4 px-4 py-2 rounded-lg text-white shadow-lg z-[9999] 
+            ${type === "success" ? "bg-green-600" : "bg-red-600"}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+</script>
+}

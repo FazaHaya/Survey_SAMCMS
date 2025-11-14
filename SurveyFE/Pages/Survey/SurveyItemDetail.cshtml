@@ -1,0 +1,120 @@
+@page
+@model SurveyFE.Pages.Survey.SurveyItemDetailModel
+@{
+    Layout = ViewContext.HttpContext.Request.Query.ContainsKey("partial") ? null : "_Layout";
+}
+
+<div class="bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-2xl font-bold mb-4 text-[#056EE9]">Detail Survey Item</h2>
+
+    <div class="grid grid-cols-2 gap-4 mb-6">
+        <div>
+            <label class="block text-sm text-gray-600">No</label>
+            <input type="text" class="w-full border rounded-md px-3 py-2 bg-gray-100"
+                value="@ViewData["No"]" readonly />
+        </div>
+        <div>
+            <label class="block text-sm text-gray-600">Item Name</label>
+            <input type="text" class="w-full border rounded-md px-3 py-2 bg-gray-100"
+                   value="@Model.Item.ItemName" readonly />
+        </div>
+        <div class="col-span-2">
+            <label class="block text-sm text-gray-600">Description</label>
+            <textarea class="w-full border rounded-md px-3 py-2 bg-gray-100" rows="2" readonly>@Model.Item.Description
+            </textarea>
+        </div>
+        <div>
+            <label class="block text-sm text-gray-600">Type</label>
+            <input type="text" class="w-full border rounded-md px-3 py-2 bg-gray-100"
+                   value="@Model.Item.ItemType" readonly />
+        </div>
+        <div>
+            <label class="block text-sm text-gray-600">Mandatory</label>
+            <input type="text" class="w-full border rounded-md px-3 py-2 bg-gray-100"
+                   value="@(Model.Item.Mandatory ? "Yes" : "No")" readonly />
+        </div>
+    </div>
+
+    <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-semibold text-gray-700">Item Values</h3>
+        <button id="openAddModalvalue" class="bg-[#5C67F7] text-white px-3 py-1 rounded hover:bg-[#4452d4]">
+            + Add Value
+        </button>
+    </div>
+
+    <table class="min-w-full border border-gray-300 rounded-lg overflow-hidden">
+        <thead class="bg-[#5C67F7] text-white">
+            <tr>
+                <th class="px-4 py-2 text-center">Action</th>
+                <th class="px-4 py-2 text-center">No</th>
+                <th class="px-4 py-2 text-left">Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.ItemDetails != null && Model.ItemDetails.Any())
+            {
+                var index = 1;
+                foreach (var detail in Model.ItemDetails)
+                {
+                    <tr class="hover:bg-gray-50 border-b">
+                        <td class="text-center py-2">
+                            <button type="button"
+                                class="edit-value-btn bg-blue-500 hover:bg-blue-600 text-white p-1 rounded ml-1"
+                                data-detail-id="@detail.ItemDetailId"
+                                data-value="@detail.Value"
+                                title="Update Value">
+                                <img src="~/images/edit.png" alt="Update" class="w-4 h-4" />
+                            </button>
+                            <form method="post" 
+                                asp-page-handler="DeleteValue"
+                                class="inline delete-value-form">
+                                <input type="hidden" name="itemDetailId" value="@detail.ItemDetailId" />
+                                <input type="hidden" name="itemId" value="@Model.Item.ItemId" />
+                                <input type="hidden" name="surveyId" value="@Model.Item.SurveyId" />
+
+                                <button type="submit"
+                                        class="bg-red-500 hover:bg-red-600 text-white p-1 rounded ml-1"
+                                        title="Delete Item">
+                                    <img src="~/images/delete.png" alt="Delete" class="w-4 h-4" />
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-center">@index</td>
+                        <td>@detail.Value</td>
+                    </tr>
+                    index++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="3" class="text-center py-3 text-gray-500">
+                        No item details available.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div id="addValueModal"
+     class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-[9999]">
+    <div class="bg-white w-[450px] rounded-lg shadow-lg p-5 relative">
+
+        <h2 class="text-lg font-semibold text-gray-700 mb-4">Add Detail Item</h2>
+
+        <label class="text-sm text-gray-600">Value</label>
+        <input id="valueInput"
+               type="text"
+               class="w-full border rounded px-3 py-2 mb-4" />
+
+        <div class="flex justify-end gap-2">
+            <button id="closeAddValueModal" class="absolute top-2 right-2 text-gray-500 hover:text-gray-700">✕</button>
+
+            <button id="btnSaveValue"
+                    class="px-4 py-1 bg-[#5C67F7] text-white rounded">
+                Save
+            </button>
+        </div>
+    </div>
+</div>

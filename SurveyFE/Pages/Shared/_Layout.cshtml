@@ -1,0 +1,123 @@
+﻿@* Layout SurveyFE *@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SurveyFE</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+
+<body class="bg-gray-100 flex">
+
+    <aside class="fixed top-0 left-0 w-64 h-screen bg-[#202947] text-white flex flex-col">
+        <div class="p-4 flex items-center space-x-2 justify-center border-gray-700">
+            <img src="~/images/logo.png" alt="Logo" class="w-full h-auto">
+        </div>
+        <nav class="flex-1 overflow-y-auto p-4 text-sm">
+            <ul class="space-y-1">
+                <p class="mt-4 mb-2 text-xs text-gray-400 uppercase">OVERVIEW</p>
+
+                <li>
+                    <a asp-page="/Index" class="flex items-center gap-2 px-3 py-2 rounded hover:bg-blue-700">
+                        <img src="~/images/home.png" alt="Dashboard" class="w-7 h-7">
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" class="flex items-center gap-2 px-3 py-2 rounded hover:bg-blue-700">
+                        <img src="~/images/favorites.png" alt="Favorites" class="w-7 h-7">
+                        <span>Favorites</span>
+                    </a>
+                </li>
+
+                <p class="mt-4 mb-2 text-xs text-gray-400 uppercase">ADMINISTRATOR</p>
+
+                <li>
+                    <a href="#" class="flex items-center gap-2 px-3 py-2 rounded hover:bg-blue-700">
+                        <img src="~/images/setting.png" alt="System" class="w-6 h-6">
+                        <span>System Configuration</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" class="flex items-center gap-2 px-3 py-2 rounded hover:bg-blue-700">
+                        <img src="~/images/masterdata.png" alt="Master Data" class="w-6 h-6">
+                        <span>Master Data</span>
+                    </a>
+                </li>
+
+                <ul class="ml-10 space-y-1">
+                    <li>
+                        <a href="#" class="flex items-center gap-2 px-3 py-2 rounded hover:bg-blue-700">
+                            <img src="~/images/line.png" alt="" class="w-4 h-4">
+                            <span>Activity</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-page="/Survey/SurveyPage" class="flex items-center gap-2 px-3 py-2 rounded hover:bg-blue-700">
+                            <img src="~/images/line.png" alt="" class="w-4 h-4">
+                            <span>Survey</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <li>
+                    <a href="#" class="flex items-center gap-2 px-3 py-2 rounded hover:bg-blue-700">
+                        <img src="~/images/transaction.png" alt="Transaction" class="w-6 h-6">
+                        <span>Transaction</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" class="flex items-center gap-2 px-3 py-2 rounded hover:bg-blue-700">
+                        <img src="~/images/report.png" alt="Report" class="w-6 h-6">
+                        <span>Report</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <div class="flex-1 ml-64 flex flex-col min-h-screen">
+
+        <header class="w-full bg-white shadow px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <img src="~/images/left-align.png" alt="Menu" class="w-6 h-6">
+            </div>
+
+            <div class="flex items-center space-x-5">
+                <button class="text-gray-600 hover:text-gray-900" title="Language">🌐</button>
+                <button class="text-gray-600 hover:text-gray-900" title="Toggle Theme">🌙</button>
+                <button class="relative text-gray-600 hover:text-gray-900" title="Notifications">
+                    🔔
+                    <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+                <div class="flex items-center space-x-2">
+                    <img src="~/images/download.jpeg" alt="User" class="w-10 h-10 rounded-full border">
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-6">
+            @RenderBody()
+        </main>
+        
+        <footer class="bg-white shadow border-t py-3 flex flex-wrap gap-3 justify-end px-6">
+            <button type="submit" form="surveyForm" class="flex items-center gap-2 text-white px-4 py-2 rounded-lg" style="background-color: #5C67F7;">
+                <img src="~/images/save.png" class="w-5 h-5" alt="save"> Save
+            </button>
+
+
+            <button id="btnDelete" formaction="/Survey/SurveyPage?handler=Delete" form="surveyForm" type="submit" class="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg">
+                <img src="~/images/delete.png" class="w-6 h-6" alt="delete"> Delete
+            </button>
+        </footer>
+    </div>
+
+@RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -153,6 +153,7 @@ C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.AssemblyInfo.cs
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.csproj.CoreCompileInputs.cache
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.sourcelink.json
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\staticwebassets.build.json
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\staticwebassets.development.json
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\staticwebassets\msbuild.SurveyBE.Microsoft.AspNetCore.StaticWebAssets.props
@@ -167,4 +168,3 @@ C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\refint\SurveyBE.dll
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.pdb
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.genruntimeconfig.cache
 C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\ref\SurveyBE.dll
-C:\Users\Faza\Survey\SurveyBE\obj\Debug\net8.0\SurveyBE.sourcelink.json
